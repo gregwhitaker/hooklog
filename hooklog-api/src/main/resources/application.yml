@@ -1,0 +1,28 @@
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: hooklog-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/hooklog}
+    username: ${SPRING_DATASOURCE_USERNAME:hooklog}
+    password: ${SPRING_DATASOURCE_PASSWORD:hooklog}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+hooklog:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  retention-days: ${hooklog_RETENTION_DAYS:7}
+  max-body-bytes: ${hooklog_MAX_BODY_BYTES:1048576}
+  replay-timeout-ms: ${hooklog_REPLAY_TIMEOUT_MS:10000}
+  allow-private-replay-targets: ${hooklog_ALLOW_PRIVATE_REPLAY_TARGETS:false}

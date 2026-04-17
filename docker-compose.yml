@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hooklog
+      POSTGRES_USER: hooklog
+      POSTGRES_PASSWORD: hooklog
+    ports:
+      - "5432:5432"
+    volumes:
+      - hooklog-postgres:/var/lib/postgresql/data
+    networks:
+      hooklog:
+        aliases:
+          - postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hooklog -d hooklog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hooklog-api:
+    build:
+      context: .
+      dockerfile: hooklog-api/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      APP_BASE_URL: http://localhost:8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hooklog
+      SPRING_DATASOURCE_USERNAME: hooklog
+      SPRING_DATASOURCE_PASSWORD: hooklog
+      hooklog_RETENTION_DAYS: 7
+      hooklog_MAX_BODY_BYTES: 1048576
+      hooklog_REPLAY_TIMEOUT_MS: 10000
+      hooklog_ALLOW_PRIVATE_REPLAY_TARGETS: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      hooklog:
+        aliases:
+          - hooklog-api
+
+  hooklog-web:
+    build:
+      context: .
+      dockerfile: hooklog-web/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - hooklog-api
+    networks:
+      - hooklog
+
+networks:
+  hooklog:
+    name: hooklog-network
+
+volumes:
+  hooklog-postgres:

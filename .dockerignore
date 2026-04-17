@@ -1,0 +1,8 @@
+.gradle
+build
+node_modules
+dist
+.DS_Store
+hooklog-api/build
+hooklog-web/node_modules
+hooklog-web/dist
